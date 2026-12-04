@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>도배 소요량 계산기</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🧱%3C/text%3E%3C/svg%3E">
+<style>
+:root{--bg:#f4f6f5;--card:#fff;--tx:#17201e;--mu:#667570;--ac:#0f766e;--ac2:#e0f2ef;--ln:#dce3e0;--hi:#fff1cc;--hit:#7a4b00;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#111816;--card:#1a2421;--tx:#e8efed;--mu:#93a39e;--ac:#3dbdb0;--ac2:#173a36;--ln:#2b3a36;--hi:#3d3213;--hit:#ffd98a}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#111816;--card:#1a2421;--tx:#e8efed;--mu:#93a39e;--ac:#3dbdb0;--ac2:#173a36;--ln:#2b3a36;--hi:#3d3213;--hit:#ffd98a}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 "Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:22px;margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:14px;margin-bottom:12px}
+.lab{font-size:13px;color:var(--mu);margin-bottom:6px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.seg button{font:inherit;border:1px solid var(--ln);background:var(--card);color:var(--tx);border-radius:10px;padding:10px 6px;cursor:pointer;line-height:1.3}
+.seg button small{display:block;color:var(--mu);font-size:12px}
+.seg button.on{background:var(--ac);border-color:var(--ac);color:#fff}
+.seg button.on small{color:#e6fbf8}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.row>div{flex:1;min-width:130px}
+select,input{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--ln);border-radius:8px;padding:8px;width:100%}
+input[type=range]{padding:0;accent-color:var(--ac)}
+input[type=checkbox]{width:auto}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.hero{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.big{border-radius:12px;padding:14px;background:var(--ac2)}
+.big.m{background:var(--hi);color:var(--hit)}
+.big b{display:block;font-size:40px;line-height:1.1}
+.big span{font-size:13px;color:inherit;opacity:.85}
+.note{font-size:13px;color:var(--mu);margin-top:10px}
+.room{border-top:1px solid var(--ln);padding:12px 0}
+.room:first-child{border-top:0;padding-top:0}
+.ri{display:grid;grid-template-columns:1.3fr 1fr 1fr auto;gap:6px;align-items:center}
+.ri button{border:0;background:none;color:var(--mu);font-size:20px;cursor:pointer;padding:0 6px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;font-size:14px}
+.chip{background:var(--ac2);border-radius:999px;padding:2px 10px}
+.chip.t{background:var(--ac);color:#fff;font-weight:700;margin-left:auto}
+.add{font:inherit;border:1px dashed var(--ln);background:none;color:var(--ac);width:100%;border-radius:10px;padding:9px;cursor:pointer;margin-top:6px}
+.warn{color:#b42318;font-size:14px}
+.hdr{display:grid;grid-template-columns:1.3fr 1fr 1fr auto;gap:6px;font-size:12px;color:var(--mu);margin-bottom:4px}
+.rm{fill:var(--card);stroke:var(--ac);stroke-width:2}.tk{stroke:var(--ac);stroke-width:1.5;fill:none}svg text{fill:var(--tx)}.s1{fill:var(--ac2)}.s2{fill:var(--ln)}.sp{fill:var(--hi)}.sc{overflow-x:auto;margin-top:8px}.lg{font-size:13px;color:var(--mu);margin-top:8px}.lg i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:4px}
+#cmp{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px;min-width:380px}#cmp th,#cmp td{padding:6px 4px;text-align:right;border-bottom:1px solid var(--ln)}#cmp th:first-child,#cmp td:first-child{text-align:left}#cmp tr.on{background:var(--ac2);font-weight:700}#p0,#p1{font-size:24px}
+.ex{display:grid;grid-template-columns:1.3fr 1fr 1fr auto;gap:6px;margin-top:6px;align-items:center}.ex button{border:0;background:none;color:var(--mu);font-size:20px;cursor:pointer}.room .add{padding:6px;font-size:14px;margin-top:8px}
+</style>
+</head>
+<body>
+<main>
+<h1>도배 소요량 계산기</h1>
+
+<div class="card">
+<div class="lab">벽지 종류</div>
+<div class="seg" id="paper"></div>
+</div>
+
+<div class="card">
+<div class="lab">롤 단가 (원, 1롤 기준)</div>
+<div class="seg">
+<div><div class="lab">소폭합지</div><input id="pr0" type="number" inputmode="numeric" placeholder="0"></div>
+<div><div class="lab">장폭합지</div><input id="pr1" type="number" inputmode="numeric" placeholder="0"></div>
+<div><div class="lab">실크벽지</div><input id="pr2" type="number" inputmode="numeric" placeholder="0"></div>
+</div>
+</div>
+
+<div class="card row">
+<div><div class="lab">도면</div><select id="plan"></select></div>
+<div><div class="lab">천장 높이 (cm)</div><input id="h" type="number" inputmode="numeric" value="230"></div>
+<div><div class="lab">여유분 <b id="mv">15</b>%</div><input id="m" type="range" min="10" max="20" step="1" value="15"></div>
+<div><div class="lab">재단 여유 (상하 합, cm)</div><input id="trim" type="number" inputmode="numeric" value="10"></div>
+<div><label class="lab"><input id="ceil" type="checkbox"> 천장 포함</label></div>
+</div>
+
+<div class="card">
+<div class="hero">
+<div class="big"><b id="r0">0</b><span>필요 롤 (여유분 없음)</span></div>
+<div class="big m"><b id="r1">0</b><span id="r1l">여유분 포함 롤</span></div>
+</div>
+<div class="hero" style="margin-top:10px"><div class="big"><b id="p0">-</b><span>예상 금액 (여유분 없음)</span></div><div class="big m"><b id="p1">-</b><span>예상 금액 (여유분 포함)</span></div></div>
+<div class="note" id="sum"></div>
+<div class="lab" style="margin-top:12px">벽지 종류별 비교 (여유분 포함 기준)</div>
+<div class="sc"><table id="cmp"></table></div>
+</div>
+
+<div class="card">
+<div class="lab">도면 (눈금 = 벽지 1장 폭)</div>
+<div id="plansvg"></div>
+<div class="lg"><i style="background:var(--ac2)"></i>통폭 <i style="background:var(--hi)"></i>폭을 잘라 쓰는 마지막 장</div>
+</div>
+
+<div class="card">
+<div class="hdr"><span>방</span><span>가로 cm</span><span>세로 cm</span><span></span></div>
+<div id="rooms"></div>
+<button class="add" id="add">+ 방 추가</button>
+<div class="note">장수 = 벽 폭 ÷ 벽지 폭 (올림). 문·창 공제는 하지 않았고, 아파트 도면은 대표적인 크기를 임의로 잡은 값이라 실측값으로 바꿔 쓰세요.</div>
+</div>
+</main>
+
+<script>
+var PAPERS=[{n:'소폭합지',w:53,l:1250,d:'53cm × 12.5m'},{n:'장폭합지',w:93,l:1775,d:'93cm × 17.75m'},{n:'실크벽지',w:106,l:1550,d:'106cm × 15.5m'}];
+var PLANS=[
+{n:'59㎡ 3룸 (24평)',r:[['거실',330,450],['안방',330,400],['방2',270,330],['방3',260,300],['주방',250,330]]},
+{n:'74㎡ 3룸 (30평)',r:[['거실',360,500],['안방',360,420],['방2',300,340],['방3',280,320],['주방',280,350]]},
+{n:'84㎡ 판상형 4베이',r:[['거실',380,550],['안방',380,440],['방2',320,360],['방3',300,340],['주방',300,380]]},
+{n:'84㎡ 타워형',r:[['거실',400,480],['안방',360,420],['방2',310,350],['방3',290,330],['주방',320,360]]},
+{n:'49㎡ 2룸 (소형)',r:[['거실',300,400],['안방',320,360],['방2',260,300],['주방',220,300]]},
+{n:'직접 입력 (빌라·주택)',r:[['방1',300,350]]}
+];
+var S={p:0,plan:0,rooms:PLANS[0].r.map(function(x){return x.slice()})};
+var $=function(i){return document.getElementById(i)};
+
+function drawPaper(){
+  $('paper').innerHTML=PAPERS.map(function(p,i){return '<button class="'+(i==S.p?'on':'')+'" data-i="'+i+'">'+p.n+'<small>'+p.d+'</small></button>'}).join('');
+}
+function drawRooms(){
+  $('rooms').innerHTML=S.rooms.map(function(r,i){
+    return '<div class="room"><div class="ri">'
+    +'<input data-i="'+i+'" data-k="0" value="'+r[0]+'" aria-label="방 이름">'
+    +'<input data-i="'+i+'" data-k="1" type="number" inputmode="numeric" value="'+r[1]+'" aria-label="가로">'
+    +'<input data-i="'+i+'" data-k="2" type="number" inputmode="numeric" value="'+r[2]+'" aria-label="세로">'
+    +'<button data-del="'+i+'" aria-label="삭제">×</button></div>'
+    +(r[3]||[]).map(function(x,j){var a='<input data-e="'+i+'" data-j="'+j+'" data-k=';return '<div class="ex">'+a+'"0" value="'+x[0]+'" placeholder="이름" aria-label="추가 면 이름">'+a+'"1" type="number" inputmode="numeric" value="'+x[1]+'" placeholder="길이 cm" aria-label="길이">'+a+'"2" type="number" inputmode="numeric" value="'+x[2]+'" placeholder="폭 cm" aria-label="폭"><button data-delx="'+i+','+j+'" aria-label="삭제">×</button></div>'}).join('')
+    +'<button class="add" data-addx="'+i+'">+ 추가 면 (긴 천장 띠 등)</button>'
+    +'<div class="chips" id="c'+i+'"></div><div id="v'+i+'"></div></div>';
+  }).join('');
+}
+function calc(){
+  var p=PAPERS[S.p],h=+$('h').value||0,m=+$('m').value,trim=+$('trim').value||0,ceil=$('ceil').checked;
+  var groups={},tot=0;
+  S.rooms.forEach(function(r,i){
+    var w=+r[1]||0,d=+r[2]||0;
+    var faces=[['가로벽',w,h,2],['세로벽',d,h,2]];
+    if(ceil)faces.push(['천장',w,d,1]);
+    (r[3]||[]).forEach(function(x){faces.push([x[0]||'추가 면',+x[2]||0,+x[1]||0,1,(+x[1]||0)+'×'+(+x[2]||0)+'cm'])});
+    var sum=0,html='';
+    faces.forEach(function(f){
+      var s=Math.ceil(f[1]/p.w),cut=f[2]+trim,n=s*f[3];
+      sum+=n;groups[cut]=(groups[cut]||0)+n;
+      html+='<span class="chip">'+f[0]+' '+(f[4]||f[1]+'cm')+' → '+s+'장'+(f[3]>1?' ×'+f[3]:'')+'</span>';
+    });
+    tot+=sum;
+    html+='<span class="chip t">'+sum+'장</span>';
+    var el=$('c'+i);if(el)el.innerHTML=html;
+    var v=$('v'+i);if(v)v.innerHTML='<div class="sc"><div style="min-width:640px">'+elev(p,w,d,h)+'</div></div>'+bands(p,r[3]||[]);
+  });
+  drawPlan(p);
+  var r0=0,r1=0,bad=false,info=[],tot2=0;
+  Object.keys(groups).forEach(function(k){
+    var cut=+k,n=groups[k],per=Math.floor(p.l/cut);
+    if(per<1){bad=true;return}
+    var n2=Math.ceil(n*(1+m/100));tot2+=n2;
+    r0+=Math.ceil(n/per);r1+=Math.ceil(n2/per);
+    info.push('재단 길이 '+cut+'cm → 1롤에서 '+per+'장');
+  });
+  $('r0').textContent=r0;$('r1').textContent=r1;money(r0,r1);
+  $('r1l').textContent='여유분 '+m+'% 포함 롤';
+  $('mv').textContent=m;
+  $('sum').innerHTML=bad?'<span class="warn">재단 길이가 롤 길이보다 깁니다. 높이를 확인하세요.</span>':
+    '총 '+tot+'장 → 여유분 포함 '+tot2+'장 · '+info.join(' / ');
+}
+function elev(p,w,d,h){
+  var ws=[w,d,w,d],nm=['가로벽','세로벽','가로벽','세로벽'],tot=2*(w+d)||1,gap=16,W=700,sc=(W-gap*3)/tot,H=h*sc,x=0,o='';
+  ws.forEach(function(L,j){
+    var s=Math.ceil(L/p.w);
+    o+='<text x="'+x+'" y="12" font-size="12">'+nm[j]+' '+L+'cm · '+s+'장</text>';
+    for(var k=0;k<s;k++){
+      var sw=Math.min(p.w,L-k*p.w),full=sw>=p.w,cx=x+k*p.w*sc+sw*sc/2;
+      o+='<rect x="'+(x+k*p.w*sc)+'" y="18" width="'+(sw*sc)+'" height="'+H+'" class="'+(full?(k%2?'s2':'s1'):'sp')+'" stroke="#8aa09a" stroke-width=".5"/>';
+      if(!full&&sw*sc>20)o+='<text x="'+cx+'" y="'+(18+H/2)+'" font-size="10" text-anchor="middle">'+Math.round(sw)+'cm</text>';
+      else if(p.w*sc>13)o+='<text x="'+cx+'" y="'+(18+H/2)+'" font-size="10" text-anchor="middle">'+(k+1)+'</text>';
+    }
+    x+=L*sc+gap;
+  });
+  return '<svg viewBox="0 0 '+W+' '+(H+22)+'" width="100%" role="img" aria-label="벽 펼침도">'+o+'</svg>';
+}
+function drawPlan(p){
+  var sc=.34,gap=14,maxW=560,x=0,y=0,rh=0,o='';
+  S.rooms.forEach(function(r){
+    var w=+r[1]||0,d=+r[2]||0,pw=w*sc,ph=d*sc,k;
+    if(x>0&&x+pw>maxW){x=0;y+=rh+gap;rh=0}
+    var sw=Math.ceil(w/p.w),sd=Math.ceil(d/p.w);
+    o+='<rect x="'+x+'" y="'+y+'" width="'+pw+'" height="'+ph+'" class="rm"/>';
+    for(k=1;k<sw;k++){var tx=x+k*p.w*sc;o+='<path d="M'+tx+' '+y+'v7M'+tx+' '+(y+ph)+'v-7" class="tk"/>'}
+    for(k=1;k<sd;k++){var ty=y+k*p.w*sc;o+='<path d="M'+x+' '+ty+'h7M'+(x+pw)+' '+ty+'h-7" class="tk"/>'}
+    var cx=x+pw/2,cy=y+ph/2;
+    o+='<text x="'+cx+'" y="'+(y+20)+'" font-size="11" text-anchor="middle">'+sw+'장</text>'
+     +'<text x="'+cx+'" y="'+(y+ph-12)+'" font-size="11" text-anchor="middle">'+sw+'장</text>'
+     +'<text x="'+(x+10)+'" y="'+(cy+4)+'" font-size="11">'+sd+'장</text>'
+     +'<text x="'+(x+pw-10)+'" y="'+(cy+4)+'" font-size="11" text-anchor="end">'+sd+'장</text>'
+     +'<text x="'+cx+'" y="'+(cy-12)+'" font-size="13" font-weight="700" text-anchor="middle">'+r[0]+'</text>'
+     +'<text x="'+cx+'" y="'+(cy+2)+'" font-size="10" text-anchor="middle" opacity=".7">'+w+'×'+d+'</text>';
+    x+=pw+gap;rh=Math.max(rh,ph);
+  });
+  $('plansvg').innerHTML='<svg viewBox="0 0 '+maxW+' '+(y+rh+2)+'" width="100%" role="img" aria-label="도면">'+o+'</svg>';
+}
+function won(n){return n.toLocaleString('ko-KR')+'원'}
+function rollsFor(p){
+  var h=+$('h').value||0,m=+$('m').value,trim=+$('trim').value||0,ceil=$('ceil').checked,g={};
+  S.rooms.forEach(function(r){var w=+r[1]||0,d=+r[2]||0,c;
+    [[w,h],[w,h],[d,h],[d,h]].forEach(function(f){c=f[1]+trim;g[c]=(g[c]||0)+Math.ceil(f[0]/p.w)});
+    if(ceil){c=d+trim;g[c]=(g[c]||0)+Math.ceil(w/p.w)}
+    (r[3]||[]).forEach(function(x){c=(+x[1]||0)+trim;g[c]=(g[c]||0)+Math.ceil((+x[2]||0)/p.w)})});
+  var a=0,b=0,bad=false;
+  Object.keys(g).forEach(function(k){var per=Math.floor(p.l/+k);if(per<1){bad=true;return}var n=g[k];a+=Math.ceil(n/per);b+=Math.ceil(Math.ceil(n*(1+m/100))/per)});
+  return {a:a,b:b,bad:bad};
+}
+function money(r0,r1){
+  var pr=+$('pr'+S.p).value||0;
+  $('p0').textContent=pr?won(r0*pr):'단가 입력';
+  $('p1').textContent=pr?won(r1*pr):'단가 입력';
+  $('cmp').innerHTML='<tr><th>벽지</th><th>기본 롤</th><th>여유분 포함</th><th>금액</th></tr>'+PAPERS.map(function(p,i){var x=rollsFor(p),q=+$('pr'+i).value||0;return '<tr'+(i==S.p?' class="on"':'')+'><td>'+p.n+'</td><td>'+(x.bad?'-':x.a+'롤')+'</td><td>'+(x.bad?'-':x.b+'롤')+'</td><td>'+(q&&!x.bad?won(x.b*q):'단가 입력')+'</td></tr>'}).join('');
+}
+function bands(p,L){
+  if(!L.length)return '';
+  var sc=.47,o='',y=0;
+  L.forEach(function(x){
+    var len=+x[1]||0,wd=+x[2]||0,s=Math.ceil(wd/p.w);
+    o+='<text x="0" y="'+(y+12)+'" font-size="12">'+(x[0]||'추가 면')+' '+len+'×'+wd+'cm · '+s+'장 (길이 방향으로 붙임)</text>';y+=18;
+    for(var k=0;k<s;k++){
+      var sw=Math.min(p.w,wd-k*p.w),full=sw>=p.w;
+      o+='<rect x="0" y="'+y+'" width="'+len*sc+'" height="'+sw*sc+'" class="'+(full?(k%2?'s2':'s1'):'sp')+'" stroke="#8aa09a" stroke-width=".5"/>'
+       +'<text x="'+len*sc/2+'" y="'+(y+sw*sc/2+4)+'" font-size="10" text-anchor="middle">'+(full?(k+1):Math.round(sw)+'cm')+'</text>';
+      y+=sw*sc;
+    }
+    y+=14;
+  });
+  return '<div class="sc"><div style="min-width:640px"><svg viewBox="0 0 700 '+y+'" width="100%" role="img" aria-label="추가 면 펼침도">'+o+'</svg></div></div>';
+}
+function loadPlan(i){S.plan=i;S.rooms=PLANS[i].r.map(function(x){return x.slice()});drawRooms();calc()}
+
+$('plan').innerHTML=PLANS.map(function(p,i){return '<option value="'+i+'">'+p.n+'</option>'}).join('');
+$('plan').onchange=function(){loadPlan(+this.value)};
+$('paper').onclick=function(e){var b=e.target.closest('button');if(!b)return;S.p=+b.dataset.i;drawPaper();calc()};
+$('rooms').oninput=function(e){var t=e.target,i=t.dataset.i;if(t.dataset.e!=null){S.rooms[t.dataset.e][3][+t.dataset.j][+t.dataset.k]=(+t.dataset.k?+t.value:t.value);calc();return}if(i==null)return;var k=+t.dataset.k;S.rooms[i][k]=k?+t.value:t.value;calc()};
+$('rooms').onclick=function(e){
+  var a=e.target.closest('[data-addx]');
+  if(a){var rr=S.rooms[+a.dataset.addx];(rr[3]=rr[3]||[]).push(['천장 띠',400,60]);drawRooms();calc();return}
+  var xx=e.target.closest('[data-delx]');
+  if(xx){var q=xx.dataset.delx.split(',');S.rooms[+q[0]][3].splice(+q[1],1);drawRooms();calc();return}
+  var b=e.target.closest('[data-del]');if(!b)return;S.rooms.splice(+b.dataset.del,1);drawRooms();calc()};
+$('add').onclick=function(){S.rooms.push(['방'+(S.rooms.length+1),300,350]);drawRooms();calc()};
+['h','m','trim','ceil','pr0','pr1','pr2'].forEach(function(id){$(id).oninput=calc});
+drawPaper();drawRooms();calc();
+</script>
+</body>
+</html>
